@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One word, twelve blocks · MDLM</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:32px 5vw 80px;max-width:1080px;background:#faf9f4;color:#152f39;font:17px/1.55 system-ui}
+a,small{color:#11695e}small{font:bold 12px monospace;letter-spacing:1px}
+h1,h2{font-family:Georgia,serif;line-height:1.07;font-weight:500}h1{font-size:clamp(42px,7vw,80px);letter-spacing:-.045em;margin:34px 0 18px}
+h2{font-size:clamp(28px,4vw,39px);margin:46px 0 16px}p{max-width:72ch}
+article{padding:clamp(12px,3vw,28px);background:white;border:1px solid #d6ddd9;border-radius:20px}
+button,select{cursor:pointer;font:inherit;font-size:14px;color:inherit;padding:9px 13px;border:1px solid #acbdb8;background:white;border-radius:9px}
+button:hover,button:focus-visible{outline:2px solid #d17449}
+[aria-pressed=true],#reveal{background:#153844;color:white}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}
+svg{display:block;width:100%;font:bold 17px system-ui;text-anchor:middle}
+#caption,#reading,#patch{background:#edf5f2;border-radius:10px;padding:14px;font-size:15px;margin-top:12px}
+#matrix{overflow:auto;margin:15px 0}table{border-spacing:3px;font:13px monospace}td,th{padding:0}
+td button{width:clamp(31px,4.3vw,48px);height:28px;border:0;border-radius:4px;display:block}
+th:first-child{position:sticky;left:0;background:white;text-align:left;min-width:126px;max-width:170px;overflow:hidden;white-space:pre}
+summary{cursor:pointer;font-weight:bold}details{border-top:1px solid #becac5;padding:18px 0}
+@media(max-width:560px){body{font-size:16px;padding:18px 3vw}button{padding:8px}svg{font-size:21px}}
+</style>
+<a href="index.html">← MDLM research notebook</a>
+<h1>One word,<br>twelve blocks.</h1>
+<p>Imagine reading “The ___ crossed the ___.” Reveal <b>river</b>. The gap on the left still looks identical. Could the model’s idea of what belongs there have changed?</p>
+<h2>01 &nbsp; What can a word see?</h2>
+<article>
+<small>CONCEPT DIAGRAM · NO MODEL SCORES</small>
+<nav><button id="bi">Bidirectional</button><button id="ar">Causal</button><button id="reveal">Reveal “river”</button></nav>
+<svg id="diagram" viewBox="0 0 600 232" role="img" aria-label="Paths from the last token to positions allowed to read it"></svg>
+<nav id="steps"><button>1 · Input</button><button>2 · Attention + skip</button><button>3 · MLP + skip</button></nav>
+<div id="caption" aria-live="polite"></div>
+</article>
+<p>Read down from the orange token. Lines show where its information <em>can</em> go. In a causal model, earlier tokens cannot look ahead. In masked diffusion, even a mask to the left can read the new word. Try switching modes after the reveal.</p>
+<h2>02 &nbsp; How does one block update a word?</h2>
+<p>Each token carries a list of numbers, its hidden state. Attention gathers context from other positions. A gate scales that update before the model adds it to the old state. This addition gives the original state a path through the block.</p>
+<p>The MLP then transforms each position separately and adds a second gated update. Follow the vertical lines in step 3. The MLP can reshape what the mask learned about the river. It can’t send that information to a neighbor on its own.</p>
+<h2>03 &nbsp; Follow a token through depth</h2>
+<p>Compare two passes over the same passage. Only one mask changes to its original token. We hold the noise setting fixed and measure how far each hidden state moves. The same token can keep its spelling while its numbers change.</p>
+<article>
+<small id="status">AWAITING VERIFIED TRACE</small>
+<div id="empty"><p>There are no single-reveal measurements here yet. The diagram above shows possible paths. A completed run will add token rows, twelve block columns and prediction changes here.</p></div>
+<div id="live" hidden>
+<nav><select id="sample" aria-label="Example"></select><select id="length" aria-label="Input length" hidden></select><select id="stage" aria-label="Residual boundary"><option>Block input</option><option>After attention</option><option selected>After MLP</option></select></nav>
+<div id="context"></div><div id="matrix"></div>
+<small>0 <span style="display:inline-block;width:120px;height:10px;background:linear-gradient(90deg,#eff7f5,#066258)"></span> <span id="max"></span></small>
+<p>Columns are blocks 1–12. Rows show position and token near the reveal. Change the input length to add context on the right. The shared targets are the masks from the shortest input. The color scale stays fixed across lengths for each passage. Select a square to inspect its full block. The color scale uses the square root of distance to keep small changes visible.</p>
+<div id="reading" aria-live="polite"></div>
+</div>
+</article>
+<h2>04 &nbsp; Can we reuse old keys and values?</h2>
+<p>When a causal model appends a word, the previous positions still see the same prefix. Their saved keys and values can be reused. Here, revealing “river” can change earlier hidden states. Later blocks build keys and values from those states, so a cached value may describe an older sentence.</p>
+<p>To test one link, keep “river” visible but replace its state after one block with the state from when it was masked. Compare predictions for the remaining masks against a fresh pass on the same revealed input.</p>
+<div id="patch">After block 12, only a positionwise vocabulary head remains. Changing the source there should leave other predictions alone. This is a control, not a reason to skip block 12.</div>
+<p>In the <a href="index.html">archived summer experiment</a>, all 32 final-block probes gave zero KL on the remaining masks. That study replaced 32 already visible states from an adjacent masking level. The new test isolates one reveal.</p>
+<h2>05 &nbsp; What remains unknown?</h2>
+<p>A change tells us where information appeared. It doesn’t identify a responsible head or establish an induction mechanism. Patching tests a specific intervention. Neither experiment measures the speed of a working cache.</p>
+<details><summary>Under the hood</summary>
+<p>h′ = h + g₁ ⊙ Attention(AdaLN₁(h))<br>h″ = h′ + g₂ ⊙ MLP(AdaLN₂(h′))</p>
+<p>Each cell shows ‖h<sub>after</sub> − h<sub>before</sub>‖₂. The input to block 1 is the embedding. KL(p ‖ q) = Σ p log(p/q) measures prediction change in nats. For a reveal, compare before to after. For a patch, compare fresh to patched. The checkpoint disables time conditioning. Token positions start at zero and can represent parts of words.</p></details>
+<script src="flow.js"></script></html>

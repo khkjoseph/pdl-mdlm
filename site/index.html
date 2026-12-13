@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When Should AI Rethink Its Words? — Local vs Global Cache Error</title>
+<style>
+:root{color-scheme:light;--ink:#1c2931;--soft:#60737b;--sea:#137e71;--lime:#e7f4ef;--coral:#c7664d;--border:#d7e2dd}
+*{box-sizing:border-box}body{margin:0;font:17px/1.68 system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink);background:#f6f9f7}main{max-width:860px;margin:auto;padding:32px 24px 80px}h1{font:700 clamp(34px,6vw,59px)/1.12 system-ui;letter-spacing:-.045em;margin:16px 0}h2{margin-top:50px;letter-spacing:-.025em}.eyebrow{font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--sea)}.lead{font-size:20px;color:#3d545d}.paper{background:white;border:1px solid var(--border);border-radius:20px;padding:24px;margin-top:22px;box-shadow:0 8px 30px #112c1910}.line{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0}.token{padding:10px 12px;border-radius:8px;background:var(--lime);font-weight:600}.mask{background:#e9e9ed;color:#59636d;font-weight:500;border:1px dashed #a5aeb7}button{border:1px solid var(--border);background:white;border-radius:9px;padding:10px 16px;font-size:15px;cursor:pointer;color:var(--ink)}button.primary{background:var(--sea);color:white;border-color:var(--sea)}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #83c7bd}p.small,.caption{font-size:14px;color:var(--soft)}.sliderline{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.sliderline input{flex:1;min-width:170px;accent-color:var(--sea)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.stat{border:1px solid var(--border);padding:14px;border-radius:12px}.stat strong{display:block;font-size:27px;letter-spacing:-.04em}.stat span{font-size:13px;color:var(--soft)}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.pill{display:inline-block;height:12px;width:12px;border-radius:50%;background:var(--sea)}.pill.coral{background:var(--coral)}svg{max-width:100%;height:auto;display:block}.datawarning{display:block;background:#fff2dc;color:#7b4928;padding:10px 13px;border-radius:10px;font-weight:650;font-size:14px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:650px){.stats,.twocol{grid-template-columns:1fr}main{padding:22px 16px} .paper{padding:17px}}
+</style></head><body><main>
+<p class="eyebrow">Principles of Deep Learning · Interactive research explainer</p>
+<h1>When Should AI<br>Rethink a Word?</h1>
+<p><a href="flow.html">Interactive · Follow one reveal through twelve blocks →</a></p>
+<p class="lead">A cached calculation can look safe for <em>one</em> step, but the model keeps editing its sentence. Could a small mistake affect later choices? Explore how that can happen.</p><p class="caption"><b>Source of the research question:</b> our previous MDLM summer blog found small local prediction changes, but layer/step-aware caching did not reliably win under aggressive whole-generation reuse. This site does not claim to have reproduced that result.</p>
+<section class="paper"><h2 style="margin-top:0">1. Watch a sentence take shape</h2>
+<p>Click through a made-up example. A real diffusion language model predicts missing pieces repeatedly; these steps only illustrate the idea.</p>
+<div class="line" id="tokens" aria-label="Sentence token illustration"></div>
+<p id="stepmsg" aria-live="polite"></p>
+<div class="sliderline"><button id="prev" aria-label="Previous step">← Previous</button><span id="stepcount"></span><button id="next" class="primary">Next →</button></div>
+<p class="caption">Illustrative tokens, not output recorded from an actual MDLM.</p></section>
+<section><h2>2. Remembering saves work—but can also save a mistake</h2>
+<p>Imagine the model keeps a copy of an earlier calculation. Reusing it saves recomputation. Unfortunately, a word can stay unchanged even while its relationships with other words change. We need to know whether an old calculation is <em>still useful</em>, not merely whether the word is the same.</p>
+<div class="paper"><div class="twocol"><div><b>Internal change</b><p>How much did the model's hidden representation change?</p></div><div><b>Decision change</b><p>Would that difference make the model choose another word?</p></div></div><p>These are different questions. Our summer research also found that a small <em>local</em> change does not guarantee a small change by the <em>end</em> of generation. A new experiment will compare a one-time cache substitution with a repeated cache policy under equal realized computation.</p></div></section>
+
+<section id="real-evidence"><h2>3. What did the real MDLM experiments show?</h2>
+<p>Now move beyond the toy sentence. These are measurements from our August 2026 MDLM-OWT experiments (12 Transformer blocks). A controlled experiment reused old hidden states for 32 previously revealed positions in one block and observed how predictions for remaining blanks changed.</p>
+<div class="paper"><strong style="display:block;margin-bottom:8px">Measured result — not a simulation</strong><p id="realstatus" class="caption">Loading original CSV analysis…</p>
+<div class="sliderline"><label for="realstage"><b>Sampling stage</b></label><select id="realstage" style="padding:8px;border-radius:8px;border:1px solid #d7e2dd"><option value="early">Early</option><option value="mid_early">Mid-early</option><option value="mid_late">Mid-late</option><option value="late">Late</option></select></div>
+<div class="stats"><div class="stat"><strong id="realdrift">—</strong><span>Mean hidden-state drift</span></div><div class="stat"><strong id="realkl">—</strong><span>Mean output KL</span></div><div class="stat"><strong id="realtop1">—</strong><span>Top-1 disagreement</span></div></div>
+<svg id="realplot" width="730" height="300" viewBox="0 0 730 300" role="img" aria-label="Measured output sensitivity across twelve Transformer blocks"></svg>
+<p class="caption">Change the stage to see how <b>which layer</b> is modified affects the model's remaining blank predictions. Intervention: replace 32 previously revealed token states at the end of one layer. Data: eight evaluation batches per stage; this is a <b>single-step</b> intervention, not a whole-generation quality test.</p>
+<details><summary><b>Why is block 12's effect exactly zero here?</b></summary><p>We changed only previously revealed tokens <em>after</em> the last self-attention block. The final vocabulary head processes each position separately, so this intervention cannot change the predictions at other, still-masked positions. This does <b>not</b> imply that the last block's attention computation can safely be skipped.</p></details>
+</div>
+<div class="paper"><b>Our earlier cache-allocation comparison had a fairness problem.</b><p id="realbudget">Loading matched-budget audit…</p><p class="caption">The sensitivity policies used lower <em>realized</em> refresh fractions than the uniform policies, despite equal targets. We should not claim one method wins without matching actual computation. The runtime figures also do not show a measured speedup.</p></div>
+</section>
+
+<section><h2>4. Play with the reuse decision</h2><p>Move the slider to choose how willing we are to reuse previous calculations. More reuse usually reduces the <em>number of refresh decisions</em>, but may increase prediction errors.</p>
+<div class="paper"><span id="provenance" class="datawarning">Loading data…</span>
+<p><label for="policy"><b>Predictor</b></label> <select id="policy" style="padding:8px;border-radius:8px;border:1px solid #d7e2dd"><option value="learned">Tiny supervised risk controller</option><option value="cheap_margin_age">Simple margin + age heuristic</option></select></p>
+<div class="sliderline"><label for="threshold"><b>Reuse threshold</b></label><input type="range" id="threshold" min="0" max="8" step="1" value="4"><output id="thresholdlabel"></output></div>
+<div class="stats"><div class="stat"><strong id="reuse">—</strong><span>Fraction of token probes reused</span></div><div class="stat"><strong id="unsafe">—</strong><span>Wrong predictions among all probes</span></div><div class="stat"><strong id="perreuse">—</strong><span>Wrong predictions among reused probes</span></div></div>
+<svg id="chart" width="730" height="340" viewBox="0 0 730 340" role="img" aria-label="Tradeoff of reuse against wrong predictions"></svg>
+<div class="legend"><span><i class="pill"></i> Supervised predictor</span><span><i class="pill coral"></i> Fixed heuristic</span></div>
+<p class="caption">This existing plot measures matched-context token-level risk, <b>not</b> the newly proposed whole-generation question, actual text quality, or measured GPU speed. A refresh fraction is not a speedup. Real results require integrating the summer MDLM backbone and exporting matched fresh-vs-stale probes.</p></div></section>
+<section><h2>5. Why can a small error matter later?</h2>
+<div class="paper"><p><b>Across words:</b> In a bidirectional Transformer, each word can influence other words through attention. Even an unchanged word can have a new contextual representation.</p><p><b>Across layers:</b> A residual block adds a learned adjustment to its running representation. Reusing an older adjustment changes what later layers receive; it does not necessarily make the error grow or shrink.</p><p><b>Across rounds:</b> The next diffusion step sees an updated sentence. If reusing a state changes a word prediction, later rounds can receive different inputs. That makes a one-step test different from a full generation run.</p><details><summary><b>Under the hood: a simplified residual-block equation</b></summary><p>For a residual block <code>h_next = h + F(h)</code>, a small input perturbation changes the output approximately by <code>delta_next ≈ (I + J_F) delta</code>. This is a local approximation *inside one neural network evaluation*. Token selection between denoising steps is discrete, so this equation alone cannot predict an entire generation.</p></details></div></section>
+<section><h2>6. The deeper science</h2>
+<p><b>Supervised learning:</b> turn each caching decision into a label: did reusing the old computation change the predicted word? A small classifier is a supporting method to estimate this risk; it cannot substitute for whole-generation tests.</p>
+<p><b>Loss functions:</b> compare entire prediction distributions with KL divergence, not only the chosen word. A reused state can be wrong even before top-1 predictions flip.</p>
+<p><b>Residual networks:</b> changes can be amplified or attenuated through a stack of layers. A small hidden-state difference does not automatically mean a small output effect.</p>
+<p><b>Generalization:</b> test the decision rule on completely different sentences, rather than randomly separating token steps from the same sentence across train and test.</p>
+<p><b>Systems:</b> deciding what to skip also costs computation. First compare methods at equal <em>realized</em> refresh budgets, not only equal target settings. Only a real wall-clock benchmark can establish a speed improvement.</p>
+</section><footer class="caption"><p>All source code, analysis protocol, and limitations are in the accompanying repository. If the data badge above says SYNTHETIC, the results are demonstrations of the pipeline, not scientific claims.</p></footer>
+</main><script>
+const scenes=[
+ {t:['The','____','sat','by','the','____'],m:'Start: some parts of the sentence are unknown.'},
+ {t:['The','cat','sat','by','the','____'],m:'The first blank is filled. Its identity is fixed, but its context is incomplete.'},
+ {t:['The','cat','sat','by','the','window'],m:'The second blank is filled. Both words now provide context to the entire sentence.'}];
+let step=0;function renderScene(){const s=scenes[step];document.getElementById('tokens').innerHTML=s.t.map(w=>`<span class="token ${w==='____'?'mask':''}">${w}</span>`).join('');document.getElementById('stepmsg').textContent=s.m;document.getElementById('stepcount').textContent=`${step+1} of ${scenes.length}`;document.getElementById('prev').disabled=step===0;document.getElementById('next').disabled=step===2}document.getElementById('prev').onclick=()=>{step=Math.max(0,step-1);renderScene()};document.getElementById('next').onclick=()=>{step=Math.min(2,step+1);renderScene()};renderScene();
+let dataset=null;const $=id=>document.getElementById(id);const pct=v=>(100*v).toFixed(1)+'%';
+function renderChart(){if(!dataset)return;const p=$('policy').value;const idx=+$('threshold').value;const rows=dataset.curves.filter(x=>x.policy===p);const datum=rows[idx];$('thresholdlabel').textContent=datum.threshold.toFixed(2);$('reuse').textContent=pct(datum.reuse_fraction);$('unsafe').textContent=pct(datum.unsafe_fraction_all);$('perreuse').textContent=pct(datum.error_given_reuse);
+ const svg=$('chart');const x=v=>67+600*v;const maxY=Math.max(.35,1.08*Math.max(...dataset.curves.map(r=>r.unsafe_fraction_all)));const y=v=>270-220*(v/maxY);const lines=[];[0,.25,.5,.75,1].forEach(v=>{lines.push(`<line x1="${x(v)}" y1="36" x2="${x(v)}" y2="270" stroke="#e4ebe8"/>`);lines.push(`<text x="${x(v)}" y="292" text-anchor="middle" font-size="13" fill="#60737b">${Math.round(v*100)}%</text>`)});[0,.25,.5,.75,1].map(t=>t*maxY).forEach(v=>{lines.push(`<line x1="67" y1="${y(v)}" x2="667" y2="${y(v)}" stroke="#e4ebe8"/>`);lines.push(`<text x="53" y="${y(v)+5}" text-anchor="end" font-size="13" fill="#60737b">${Math.round(v*100)}%</text>`)});
+ for(const [name,color] of [['learned','#137e71'],['cheap_margin_age','#c7664d']]){const r=dataset.curves.filter(t=>t.policy===name).sort((a,b)=>a.reuse_fraction-b.reuse_fraction);lines.push(`<polyline points="${r.map(t=>`${x(t.reuse_fraction)},${y(t.unsafe_fraction_all)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="3"/>`);r.forEach(t=>lines.push(`<circle cx="${x(t.reuse_fraction)}" cy="${y(t.unsafe_fraction_all)}" r="4" fill="${color}"/>`))}
+ lines.push(`<circle cx="${x(datum.reuse_fraction)}" cy="${y(datum.unsafe_fraction_all)}" r="9" fill="none" stroke="#1c2931" stroke-width="3"/>`);lines.push('<text x="365" y="328" text-anchor="middle" font-size="14">Fraction reused</text>');lines.push('<text x="15" y="150" text-anchor="middle" font-size="14" transform="rotate(-90 15 150)">Unsafe / all probes</text>');svg.innerHTML=lines.join('')}
+$('policy').onchange=renderChart;$('threshold').oninput=renderChart;
+fetch('data/results.json').then(r=>{if(!r.ok)throw Error('missing');return r.json()}).then(d=>{dataset=d;const isSynthetic=d.summary.provenance.includes('SYNTHETIC');$('provenance').textContent=isSynthetic?'SYNTHETIC DEMO: not experimental MDLM measurements':'EXPORTED DATA: check experiment provenance and reproducibility';renderChart()}).catch(()=>{$('provenance').textContent='No results loaded: run the repository demo and publish_demo_to_site.py.'});
+
+// Real measurements taken from the uploaded summer repository's Phase 2B and Phase 5 CSV files.
+fetch('data/summer_evidence.json').then(r=>{if(!r.ok)throw Error('real data missing');return r.json()}).then(real=>{
+  const stsel=document.getElementById('realstage');
+  const fmt=v=>v.toFixed(6);
+  function realDraw(){
+    const stage=stsel.value;const meta=real.phase2b.stage_summaries.find(r=>r.stage===stage);
+    const rows=real.phase2b.by_layer.filter(r=>r.stage===stage).sort((a,b)=>a.layer-b.layer);
+    document.getElementById('realdrift').textContent=fmt(meta.mean_h_drift);
+    document.getElementById('realkl').textContent=fmt(meta.mean_output_kl);
+    document.getElementById('realtop1').textContent=(100*meta.mean_top1_disagreement).toFixed(2)+'%';
+    const max=Math.max(.00001,...real.phase2b.by_layer.map(r=>r.mean_output_kl));
+    const H=220,x=i=>60+i*55,y=v=>250-200*v/max;
+    const shapes=['<line x1="54" y1="250" x2="690" y2="250" stroke="#60737b"/>'];
+    rows.forEach(r=>{const v=r.mean_output_kl;shapes.push(`<rect x="${x(r.layer)}" y="${y(v)}" width="37" height="${Math.max(0,250-y(v))}" rx="3" fill="#137e71"/><text x="${x(r.layer)+18}" y="269" font-size="12" text-anchor="middle" fill="#60737b">${r.layer+1}</text>`)});
+    shapes.push('<text x="370" y="292" font-size="13" text-anchor="middle" fill="#60737b">Block where older representation was substituted</text>');
+    for(let i=0;i<=4;i++){const v=max*i/4;shapes.push(`<text x="49" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#60737b">${v.toFixed(4)}</text><line x1="54" x2="690" y1="${y(v)}" y2="${y(v)}" stroke="#e0e8e4"/>`)}
+    document.getElementById('realplot').innerHTML=shapes.join('');
+  }
+  stsel.addEventListener('change',realDraw); realDraw();
+  document.getElementById('realstatus').textContent=`REAL MDLM RESULTS: ${real.phase2b.n_probes} block-by-stage probe rows from ${real.phase2b.n_unique_batches} batches; ${real.phase5.n_runs} earlier complete sampling runs. No new model was run for this website.`;
+  const b=real.phase5.realized_budget_gaps;
+  document.getElementById('realbudget').textContent=`Nominal 50% refresh: uniform actually ${(100*b.b50.uniform_actual_optional).toFixed(1)}%, sensitivity ${(100*b.b50.sensitivity_actual_optional).toFixed(1)}%. Nominal 25% refresh: uniform ${(100*b.b25.uniform_actual_optional).toFixed(1)}%, sensitivity ${(100*b.b25.sensitivity_actual_optional).toFixed(1)}%. Those are not matched comparisons.`;
+}).catch(()=>{document.getElementById('realstatus').textContent='Recorded data unavailable. Run python scripts/analyze_summer_evidence.py to generate it.'});
+</script></body></html>

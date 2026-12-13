@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mdlm-rethink"
+version = "0.1.0"
+description = "Risk-aware reuse diagnostics for masked diffusion language models"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "matplotlib>=3.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+mdlm-rethink = "mdlm_rethink.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

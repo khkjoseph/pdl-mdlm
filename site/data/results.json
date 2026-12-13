@@ -1,0 +1,561 @@
+{
+  "summary": {
+    "provenance": "SYNTHETIC_DEMO",
+    "label": "offline matched-input diagnostic; not a GPU speed benchmark",
+    "train_rows": 4320,
+    "val_rows": 1440,
+    "test_rows": 1440,
+    "train_sequences": 30,
+    "validation_threshold": 0.2,
+    "heuristic_matched_budget_threshold": 0.4517563862081678,
+    "target_validation_reuse_fraction": 0.44513888888888886,
+    "policies": {
+      "dense": {
+        "rows": 1440,
+        "reuse_fraction": 0.0,
+        "unsafe_reuses": 0,
+        "unsafe_fraction_all": 0.0,
+        "error_given_reuse": 0.0,
+        "mean_kl_on_reused": 0.0,
+        "idealized_token_refresh_savings": 0.0
+      },
+      "always_reuse": {
+        "rows": 1440,
+        "reuse_fraction": 1.0,
+        "unsafe_reuses": 369,
+        "unsafe_fraction_all": 0.25625,
+        "error_given_reuse": 0.25625,
+        "mean_kl_on_reused": 0.07332485674401695,
+        "idealized_token_refresh_savings": 1.0
+      },
+      "periodic_3": {
+        "rows": 1440,
+        "reuse_fraction": 0.7666666666666667,
+        "unsafe_reuses": 280,
+        "unsafe_fraction_all": 0.19444444444444445,
+        "error_given_reuse": 0.2536231884057971,
+        "mean_kl_on_reused": 0.0771841542237315,
+        "idealized_token_refresh_savings": 0.7666666666666667
+      },
+      "learned": {
+        "rows": 1440,
+        "reuse_fraction": 0.4444444444444444,
+        "unsafe_reuses": 77,
+        "unsafe_fraction_all": 0.05347222222222222,
+        "error_given_reuse": 0.1203125,
+        "mean_kl_on_reused": 0.030518014774897517,
+        "idealized_token_refresh_savings": 0.4444444444444444
+      },
+      "cheap_margin_age": {
+        "rows": 1440,
+        "reuse_fraction": 0.45208333333333334,
+        "unsafe_reuses": 86,
+        "unsafe_fraction_all": 0.059722222222222225,
+        "error_given_reuse": 0.13210445468509985,
+        "mean_kl_on_reused": 0.029705698833249236,
+        "idealized_token_refresh_savings": 0.45208333333333334
+      }
+    }
+  },
+  "matched_probe_counts": [
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.75,
+      "unsafe_reuses": 208,
+      "unsafe_fraction_all": 0.14444444444444443,
+      "error_given_reuse": 0.1925925925925926,
+      "mean_kl_on_reused": 0.0426322173232594,
+      "idealized_token_refresh_savings": 0.75,
+      "policy": "learned",
+      "requested_refresh_fraction": 0.25,
+      "realized_refresh_fraction": 0.25,
+      "limitation": "Equal probe counts, not necessarily equal model FLOPs or latency"
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.75,
+      "unsafe_reuses": 221,
+      "unsafe_fraction_all": 0.15347222222222223,
+      "error_given_reuse": 0.20462962962962963,
+      "mean_kl_on_reused": 0.05135176812426154,
+      "idealized_token_refresh_savings": 0.75,
+      "policy": "cheap_margin_age",
+      "requested_refresh_fraction": 0.25,
+      "realized_refresh_fraction": 0.25,
+      "limitation": "Equal probe counts, not necessarily equal model FLOPs or latency"
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.75,
+      "unsafe_reuses": 248,
+      "unsafe_fraction_all": 0.17222222222222222,
+      "error_given_reuse": 0.22962962962962963,
+      "mean_kl_on_reused": 0.05417794262050624,
+      "idealized_token_refresh_savings": 0.75,
+      "policy": "periodic_age",
+      "requested_refresh_fraction": 0.25,
+      "realized_refresh_fraction": 0.25,
+      "limitation": "Equal probe counts, not necessarily equal model FLOPs or latency"
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.5,
+      "unsafe_reuses": 93,
+      "unsafe_fraction_all": 0.06458333333333334,
+      "error_given_reuse": 0.12916666666666668,
+      "mean_kl_on_reused": 0.03143247581436147,
+      "idealized_token_refresh_savings": 0.5,
+      "policy": "learned",
+      "requested_refresh_fraction": 0.5,
+      "realized_refresh_fraction": 0.5,
+      "limitation": "Equal probe counts, not necessarily equal model FLOPs or latency"
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.5,
+      "unsafe_reuses": 105,
+      "unsafe_fraction_all": 0.07291666666666667,
+      "error_given_reuse": 0.14583333333333334,
+      "mean_kl_on_reused": 0.031385207930133475,
+      "idealized_token_refresh_savings": 0.5,
+      "policy": "cheap_margin_age",
+      "requested_refresh_fraction": 0.5,
+      "realized_refresh_fraction": 0.5,
+      "limitation": "Equal probe counts, not necessarily equal model FLOPs or latency"
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.5,
+      "unsafe_reuses": 143,
+      "unsafe_fraction_all": 0.09930555555555555,
+      "error_given_reuse": 0.1986111111111111,
+      "mean_kl_on_reused": 0.0433140147282688,
+      "idealized_token_refresh_savings": 0.5,
+      "policy": "periodic_age",
+      "requested_refresh_fraction": 0.5,
+      "realized_refresh_fraction": 0.5,
+      "limitation": "Equal probe counts, not necessarily equal model FLOPs or latency"
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.25,
+      "unsafe_reuses": 27,
+      "unsafe_fraction_all": 0.01875,
+      "error_given_reuse": 0.075,
+      "mean_kl_on_reused": 0.027319853419323303,
+      "idealized_token_refresh_savings": 0.25,
+      "policy": "learned",
+      "requested_refresh_fraction": 0.75,
+      "realized_refresh_fraction": 0.75,
+      "limitation": "Equal probe counts, not necessarily equal model FLOPs or latency"
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.25,
+      "unsafe_reuses": 25,
+      "unsafe_fraction_all": 0.017361111111111112,
+      "error_given_reuse": 0.06944444444444445,
+      "mean_kl_on_reused": 0.02197772252074344,
+      "idealized_token_refresh_savings": 0.25,
+      "policy": "cheap_margin_age",
+      "requested_refresh_fraction": 0.75,
+      "realized_refresh_fraction": 0.75,
+      "limitation": "Equal probe counts, not necessarily equal model FLOPs or latency"
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.25,
+      "unsafe_reuses": 61,
+      "unsafe_fraction_all": 0.04236111111111111,
+      "error_given_reuse": 0.16944444444444445,
+      "mean_kl_on_reused": 0.03151389593668909,
+      "idealized_token_refresh_savings": 0.25,
+      "policy": "periodic_age",
+      "requested_refresh_fraction": 0.75,
+      "realized_refresh_fraction": 0.75,
+      "limitation": "Equal probe counts, not necessarily equal model FLOPs or latency"
+    }
+  ],
+  "curves": [
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.10902777777777778,
+      "unsafe_reuses": 4,
+      "unsafe_fraction_all": 0.002777777777777778,
+      "error_given_reuse": 0.025477707006369428,
+      "mean_kl_on_reused": 0.021171161592936718,
+      "idealized_token_refresh_savings": 0.10902777777777778,
+      "policy": "learned",
+      "threshold": 0.05
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.20069444444444445,
+      "unsafe_reuses": 15,
+      "unsafe_fraction_all": 0.010416666666666666,
+      "error_given_reuse": 0.05190311418685121,
+      "mean_kl_on_reused": 0.025927875747917075,
+      "idealized_token_refresh_savings": 0.20069444444444445,
+      "policy": "learned",
+      "threshold": 0.1
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.4444444444444444,
+      "unsafe_reuses": 77,
+      "unsafe_fraction_all": 0.05347222222222222,
+      "error_given_reuse": 0.1203125,
+      "mean_kl_on_reused": 0.030518014774897517,
+      "idealized_token_refresh_savings": 0.4444444444444444,
+      "policy": "learned",
+      "threshold": 0.2
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.6722222222222223,
+      "unsafe_reuses": 165,
+      "unsafe_fraction_all": 0.11458333333333333,
+      "error_given_reuse": 0.17045454545454544,
+      "mean_kl_on_reused": 0.038876292328245986,
+      "idealized_token_refresh_savings": 0.6722222222222223,
+      "policy": "learned",
+      "threshold": 0.3
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.8381944444444445,
+      "unsafe_reuses": 252,
+      "unsafe_fraction_all": 0.175,
+      "error_given_reuse": 0.2087821043910522,
+      "mean_kl_on_reused": 0.047312595200745225,
+      "idealized_token_refresh_savings": 0.8381944444444445,
+      "policy": "learned",
+      "threshold": 0.4
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.9347222222222222,
+      "unsafe_reuses": 316,
+      "unsafe_fraction_all": 0.21944444444444444,
+      "error_given_reuse": 0.23476968796433878,
+      "mean_kl_on_reused": 0.056603286945965475,
+      "idealized_token_refresh_savings": 0.9347222222222222,
+      "policy": "learned",
+      "threshold": 0.5
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.9756944444444444,
+      "unsafe_reuses": 344,
+      "unsafe_fraction_all": 0.2388888888888889,
+      "error_given_reuse": 0.24483985765124555,
+      "mean_kl_on_reused": 0.06480102851600458,
+      "idealized_token_refresh_savings": 0.9756944444444444,
+      "policy": "learned",
+      "threshold": 0.65
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.9993055555555556,
+      "unsafe_reuses": 368,
+      "unsafe_fraction_all": 0.25555555555555554,
+      "error_given_reuse": 0.25573314801945796,
+      "mean_kl_on_reused": 0.07308766803277729,
+      "idealized_token_refresh_savings": 0.9993055555555556,
+      "policy": "learned",
+      "threshold": 0.8
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 1.0,
+      "unsafe_reuses": 369,
+      "unsafe_fraction_all": 0.25625,
+      "error_given_reuse": 0.25625,
+      "mean_kl_on_reused": 0.07332485674401695,
+      "idealized_token_refresh_savings": 1.0,
+      "policy": "learned",
+      "threshold": 0.95
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.0,
+      "unsafe_reuses": 0,
+      "unsafe_fraction_all": 0.0,
+      "error_given_reuse": 0.0,
+      "mean_kl_on_reused": 0.0,
+      "idealized_token_refresh_savings": 0.0,
+      "policy": "cheap_margin_age",
+      "threshold": 0.05
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.0,
+      "unsafe_reuses": 0,
+      "unsafe_fraction_all": 0.0,
+      "error_given_reuse": 0.0,
+      "mean_kl_on_reused": 0.0,
+      "idealized_token_refresh_savings": 0.0,
+      "policy": "cheap_margin_age",
+      "threshold": 0.1
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.008333333333333333,
+      "unsafe_reuses": 0,
+      "unsafe_fraction_all": 0.0,
+      "error_given_reuse": 0.0,
+      "mean_kl_on_reused": 0.009128645721197365,
+      "idealized_token_refresh_savings": 0.008333333333333333,
+      "policy": "cheap_margin_age",
+      "threshold": 0.2
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.1625,
+      "unsafe_reuses": 8,
+      "unsafe_fraction_all": 0.005555555555555556,
+      "error_given_reuse": 0.03418803418803419,
+      "mean_kl_on_reused": 0.01699157702288992,
+      "idealized_token_refresh_savings": 0.1625,
+      "policy": "cheap_margin_age",
+      "threshold": 0.3
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.3638888888888889,
+      "unsafe_reuses": 51,
+      "unsafe_fraction_all": 0.035416666666666666,
+      "error_given_reuse": 0.09732824427480916,
+      "mean_kl_on_reused": 0.0273712506887556,
+      "idealized_token_refresh_savings": 0.3638888888888889,
+      "policy": "cheap_margin_age",
+      "threshold": 0.4
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.5111111111111111,
+      "unsafe_reuses": 109,
+      "unsafe_fraction_all": 0.07569444444444444,
+      "error_given_reuse": 0.1480978260869565,
+      "mean_kl_on_reused": 0.03192302558425447,
+      "idealized_token_refresh_savings": 0.5111111111111111,
+      "policy": "cheap_margin_age",
+      "threshold": 0.5
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.6777777777777778,
+      "unsafe_reuses": 183,
+      "unsafe_fraction_all": 0.12708333333333333,
+      "error_given_reuse": 0.1875,
+      "mean_kl_on_reused": 0.046562489933770296,
+      "idealized_token_refresh_savings": 0.6777777777777778,
+      "policy": "cheap_margin_age",
+      "threshold": 0.65
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.8222222222222222,
+      "unsafe_reuses": 258,
+      "unsafe_fraction_all": 0.17916666666666667,
+      "error_given_reuse": 0.2179054054054054,
+      "mean_kl_on_reused": 0.05595833249063144,
+      "idealized_token_refresh_savings": 0.8222222222222222,
+      "policy": "cheap_margin_age",
+      "threshold": 0.8
+    },
+    {
+      "rows": 1440,
+      "reuse_fraction": 0.9819444444444444,
+      "unsafe_reuses": 358,
+      "unsafe_fraction_all": 0.24861111111111112,
+      "error_given_reuse": 0.2531824611032532,
+      "mean_kl_on_reused": 0.06847323845999864,
+      "idealized_token_refresh_savings": 0.9819444444444444,
+      "policy": "cheap_margin_age",
+      "threshold": 0.95
+    }
+  ],
+  "sample_cases": [
+    {
+      "step": 1,
+      "token_id": 0,
+      "label_flip": 0,
+      "last_margin": 1.0123355045969262,
+      "new": 0,
+      "kl": 0.05862363365068113,
+      "certified_same": false
+    },
+    {
+      "step": 1,
+      "token_id": 1,
+      "label_flip": 0,
+      "last_margin": 1.2290865086835119,
+      "new": 0,
+      "kl": 0.029928073255927938,
+      "certified_same": true
+    },
+    {
+      "step": 1,
+      "token_id": 2,
+      "label_flip": 0,
+      "last_margin": 0.6182105778654305,
+      "new": 0,
+      "kl": 0.17186752127850818,
+      "certified_same": false
+    },
+    {
+      "step": 1,
+      "token_id": 3,
+      "label_flip": 0,
+      "last_margin": 0.037173258150895006,
+      "new": 0,
+      "kl": 0.010717706055901041,
+      "certified_same": true
+    },
+    {
+      "step": 1,
+      "token_id": 4,
+      "label_flip": 1,
+      "last_margin": 1.1220513657989597,
+      "new": 0,
+      "kl": 0.024161695220078445,
+      "certified_same": false
+    },
+    {
+      "step": 1,
+      "token_id": 5,
+      "label_flip": 0,
+      "last_margin": 0.01762401497028354,
+      "new": 0,
+      "kl": 0.058450687993544595,
+      "certified_same": false
+    },
+    {
+      "step": 1,
+      "token_id": 6,
+      "label_flip": 0,
+      "last_margin": 0.2998684979818178,
+      "new": 0,
+      "kl": 0.031590980630357694,
+      "certified_same": false
+    },
+    {
+      "step": 1,
+      "token_id": 7,
+      "label_flip": 0,
+      "last_margin": 0.17117160686129573,
+      "new": 0,
+      "kl": 0.04055054959005345,
+      "certified_same": false
+    },
+    {
+      "step": 1,
+      "token_id": 8,
+      "label_flip": 1,
+      "last_margin": 0.28565741729097827,
+      "new": 0,
+      "kl": 0.2049386719344345,
+      "certified_same": false
+    },
+    {
+      "step": 1,
+      "token_id": 9,
+      "label_flip": 1,
+      "last_margin": 0.2915072844987138,
+      "new": 0,
+      "kl": 0.13501183281206341,
+      "certified_same": false
+    },
+    {
+      "step": 1,
+      "token_id": 10,
+      "label_flip": 1,
+      "last_margin": 0.4474742232264821,
+      "new": 0,
+      "kl": 0.059560505625983806,
+      "certified_same": false
+    },
+    {
+      "step": 1,
+      "token_id": 11,
+      "label_flip": 0,
+      "last_margin": 0.18135000101538878,
+      "new": 0,
+      "kl": 0.0985681611808456,
+      "certified_same": false
+    },
+    {
+      "step": 2,
+      "token_id": 0,
+      "label_flip": 0,
+      "last_margin": 0.34092917312711246,
+      "new": 0,
+      "kl": 0.0052534030462606275,
+      "certified_same": false
+    },
+    {
+      "step": 2,
+      "token_id": 1,
+      "label_flip": 0,
+      "last_margin": 0.09845653623896178,
+      "new": 0,
+      "kl": 0.014617342508215565,
+      "certified_same": false
+    },
+    {
+      "step": 2,
+      "token_id": 2,
+      "label_flip": 0,
+      "last_margin": 0.96856868334641,
+      "new": 0,
+      "kl": 0.08398604609419892,
+      "certified_same": false
+    },
+    {
+      "step": 2,
+      "token_id": 3,
+      "label_flip": 0,
+      "last_margin": 1.615089897932789,
+      "new": 1,
+      "kl": 0.06181871190170099,
+      "certified_same": false
+    },
+    {
+      "step": 2,
+      "token_id": 4,
+      "label_flip": 0,
+      "last_margin": 0.16009694675741915,
+      "new": 0,
+      "kl": 0.050884222146100555,
+      "certified_same": false
+    },
+    {
+      "step": 2,
+      "token_id": 5,
+      "label_flip": 0,
+      "last_margin": 0.6107286852642992,
+      "new": 0,
+      "kl": 0.005334299839862959,
+      "certified_same": false
+    },
+    {
+      "step": 2,
+      "token_id": 6,
+      "label_flip": 1,
+      "last_margin": 0.18357351297317814,
+      "new": 0,
+      "kl": 0.15866235857005717,
+      "certified_same": false
+    },
+    {
+      "step": 2,
+      "token_id": 7,
+      "label_flip": 1,
+      "last_margin": 0.12328115603370882,
+      "new": 1,
+      "kl": 0.4224207199002363,
+      "certified_same": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "uploaded_name": "mdlm-optimization-mdlm_opt.zip",
+  "sha256": "62d88d0a01f8e7f6f6ba88039c00d91b8db8b93a1d7e77ecffbaa07ed341857e",
+  "source_files_count": 93,
+  "source_root": "mdlm-optimization-mdlm_opt/",
+  "checkpoint_source_status": "Git LFS pointer only, model weights NOT bundled"
+}
